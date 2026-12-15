@@ -464,14 +464,8 @@ class GuiController extends Controller
         }
 
         foreach ($notes as &$note) {
-            $diffInDays = intval(
-                (time() - strtotime($note['last-change-date'])) / 86400
-            );
-            $value = 0 + $diffInDays;
-            if ($value > 160) {
-                $value = 160;
-            }
-            $note['dateColor'] = '#' . str_repeat(sprintf('%02X', $value), 3);
+            $diffInDays = max(0, intval((time() - strtotime($note['last-change-date'])) / 86400));
+            $note['dateMix'] = max(35, 100 - intval(min(160, $diffInDays) * 65 / 160));
         }
 
         $res = new TemplateResponse('grauphel', 'tag');

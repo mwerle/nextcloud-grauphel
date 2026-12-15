@@ -177,7 +177,9 @@ table.table tbody tr.searchresult {
 	background-color: var(--color-background-selection);
 }
 table.table tbody a { color: var(--color-text); }
-
+table.table td.grauphel-note-date {
+	color: color-mix(in srgb, var(--color-main-text) var(--date-mix, 100%), var(--color-text-maxcontrast));
+}
 table.table tr.mouseOver td {
 	background-color: var(--color-background-hover);
 }
@@ -309,4 +311,3 @@ table.table form button.action {
 .cm-tb-mono { font-family: monospace; background-color: var(--color-background-dark); padding: 0 3px; border-radius: 3px; }
 .cm-tb-bullet { color: var(--color-primary-element); font-weight: bold; }
 .cm-tb-link { color: var(--color-primary-element); text-decoration: underline; }
-

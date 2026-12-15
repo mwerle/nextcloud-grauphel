@@ -25,7 +25,8 @@
       <td>
        <a class="cellclick" href="<?php p($_['urlGen']->linkToRoute('grauphel.gui.note', array('guid' => $note['guid']))); ?>"><?php echo ($note['title']); ?></a>
       </td>
-      <td style="color: <?php echo p($note['dateColor']); ?>"
+      <td class="grauphel-note-date"
+          style="--date-mix: <?php p($note['dateMix']); ?>%"
           title="<?php p(date('Y-m-d H:i:s', strtotime($note['last-change-date']))); ?>">
        <?php p($_['date']->formatDate(strtotime($note['last-change-date']))); ?>
       </td>
