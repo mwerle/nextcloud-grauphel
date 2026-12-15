@@ -57,26 +57,55 @@
 }
 
 .app-grauphel #app-content .error {
-    color: red;
+    color: var(--color-error);
 }
 .app-grauphel #app-content .success {
-    color: green;
+    color: var(--color-success);
 }
 .app-grauphel #app-content .error a {
-    color: red !important;
+    color: var(--color-error) !important;
 }
 
 .app-grauphel #app-content .actions {
     float: right;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
 }
-.app-grauphel #app-content .actions a {
-    color: var(--color-primary-element-light-text);
-    padding: 14px 10px;
-    position: relative;
-    top: 7px;
-    min-width: 25px;
-    padding: 5px;
-    background-color: var(--color-primary-element-light);
+.app-grauphel #app-content .actions .grauphel-export-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.app-grauphel #app-content .actions button,
+.app-grauphel #app-content .actions a.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 12px;
+    margin: 0;
+    line-height: 1;
+    border-radius: var(--border-radius-pill, 17px);
+    box-sizing: border-box;
+    text-decoration: none;
+    cursor: pointer;
+}
+.app-grauphel #app-content .actions a.button {
+    color: var(--color-main-text);
+    background-color: var(--color-background-dark);
+    border: 1px solid var(--color-border-dark);
+}
+.app-grauphel #app-content .actions button.primary {
+    background-color: var(--color-primary-element);
+    color: var(--color-primary-element-text);
+    border: 1px solid var(--color-primary-element);
+}
+.app-grauphel #app-content .actions button#grauphel-btn-delete {
+    background-color: var(--color-error);
+    color: var(--color-error-text);
+    border: 1px solid var(--color-error);
 }
 
 .app-grauphel .oauth-authorize {
@@ -201,7 +230,7 @@ table.table form button.action {
 }
 
 .muted {
-    color: #999;
+    color: var(--color-text-maxcontrast);
 }
 
 .note-content {
@@ -212,7 +241,10 @@ table.table form button.action {
     text-decoration: line-through;
 }
 .note-content .highlight {
-    background-color: yellow;
+    background-color: var(--color-warning);
+    color: var(--color-warning-text);
+    padding: 0 3px;
+    border-radius: 2px;
 }
 .note-content .small {
     font-size: 80%;
@@ -239,13 +271,42 @@ table.table form button.action {
 .grauphel-notebooks-bar { margin: 8px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #grauphel-notebooks-editor { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .grauphel-nb-label { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--color-border); border-radius: 12px; cursor: pointer; }
-#grauphel-cm-mount .cm-editor { border: 1px solid var(--color-border); border-radius: 6px; min-height: 60vh; font-size: 15px; line-height: 1.6; padding: 8px; }
-#grauphel-cm-mount .cm-focused { outline: 2px solid var(--color-primary-element); }
+#grauphel-cm-mount .cm-editor {
+    border: 1px solid var(--color-border-dark);
+    border-radius: 6px;
+    height: 65vh;
+    font-size: 15px;
+    line-height: 1.6;
+    background-color: var(--color-main-background);
+    color: var(--color-main-text);
+}
+#grauphel-cm-mount .cm-editor.cm-focused {
+    outline: none;
+    border-color: var(--color-primary-element);
+}
+#grauphel-cm-mount .cm-scroller {
+    overflow: auto;
+    padding: 12px;
+}
+#grauphel-cm-mount .cm-content {
+    min-height: 100%;
+    caret-color: var(--color-main-text);
+}
+#grauphel-cm-mount .cm-cursor,
+#grauphel-cm-mount .cm-dropCursor {
+    border-left: 2px solid var(--color-main-text) !important;
+}
+#grauphel-cm-mount .cm-selectionBackground,
+#grauphel-cm-mount .cm-content ::selection {
+    background-color: var(--color-primary-element) !important;
+    color: var(--color-primary-element-text) !important;
+}
 .cm-tb-title { font-size: 1.6em; font-weight: bold; }
 .cm-tb-bold { font-weight: bold; }
 .cm-tb-italic { font-style: italic; }
 .cm-tb-strike { text-decoration: line-through; }
-.cm-tb-highlight { background-color: #fff59d; color: #000; border-radius: 2px; }
-.cm-tb-mono { font-family: monospace; background: rgba(128,128,128,0.15); padding: 0 3px; border-radius: 3px; }
+.cm-tb-highlight { background-color: var(--color-warning); color: var(--color-warning-text); padding: 0 3px; border-radius: 2px; }
+.cm-tb-mono { font-family: monospace; background-color: var(--color-background-dark); padding: 0 3px; border-radius: 3px; }
 .cm-tb-bullet { color: var(--color-primary-element); font-weight: bold; }
-.cm-tb-link { color: #1a73e8; text-decoration: underline; }
+.cm-tb-link { color: var(--color-primary-element); text-decoration: underline; }
+
