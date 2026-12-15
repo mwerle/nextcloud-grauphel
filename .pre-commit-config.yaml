@@ -1,0 +1,24 @@
+repos:
+  - repo: "https://github.com/pre-commit/pre-commit-hooks"
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-xml
+
+  - repo: local
+    hooks:
+      - id: php-lint
+        name: PHP syntax check
+        entry: php -l
+        language: system
+        types: [php]
+
+      - id: validate-info-xml
+        name: Validate appinfo/info.xml schema
+        entry: xmllint --noout --schema tools/info.xsd appinfo/info.xml
+        language: system
+        files: ^appinfo/info\.xml$
+        pass_filenames: false
