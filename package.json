@@ -1,0 +1,16 @@
+{
+  "name": "grauphel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "VITE_ENTRY=grauphel-cm6.js vite build && VITE_ENTRY=grauphel.js vite build && VITE_ENTRY=loader.js vite build"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

@@ -187,9 +187,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const nbBoxes    = document.getElementById('grauphel-notebook-checkboxes');
     const nbInput    = document.getElementById('grauphel-new-notebook-input');
 
-    let allNotebooks    = JSON.parse(container.dataset.allNotebooks || '[]');
-    let activeNotebooks = JSON.parse(container.dataset.activeNotebooks || '[]');
-    const allNotes      = JSON.parse(container.dataset.allNotes || '[]');
+    let allNotebooks    = JSON.parse(container.dataset.allNotebooks || '[]') || [];
+    let activeNotebooks = JSON.parse(container.dataset.activeNotebooks || '[]') || [];
+    const allNotes      = JSON.parse(container.dataset.allNotes || '[]') || [];
     let cmView          = null;
 
     function renderNotebookCheckboxes() {
@@ -229,9 +229,8 @@ document.addEventListener('DOMContentLoaded', () => {
             .filter(n => n.guid !== currentGuid)
             .map(n => n.title);
 
-        const cmMod = await import(OC.filePath('grauphel', 'js', 'grauphel-cm6.js'));
         cmMount.innerHTML = '';
-        cmView = cmMod.createEditor(
+        cmView = window.GrauphelCM6.createEditor(
             cmMount,
             container.dataset.markdown || '',
             otherTitles

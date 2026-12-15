@@ -1,6 +1,6 @@
-import { EditorState, RangeSetBuilder } from './cm-state.js';
-import { EditorView, Decoration, ViewPlugin, keymap } from './cm-view.js';
-import { defaultKeymap, history, historyKeymap } from './cm-commands.js';
+import { EditorState, RangeSetBuilder } from '@codemirror/state';
+import { EditorView, Decoration, ViewPlugin, keymap, drawSelection } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 
 function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -85,7 +85,6 @@ function handleEnterBullet(view) {
     const line = view.state.doc.lineAt(sel.head);
     const beforeCursor = line.text.slice(0, sel.head - line.from);
 
-    // Empty bullet ("- " or "  - ") -> remove bullet and exit list
     const emptyBullet = beforeCursor.match(/^(\s*-\s*)$/);
     if (emptyBullet && sel.head === line.to) {
         view.dispatch({
@@ -95,7 +94,6 @@ function handleEnterBullet(view) {
         return true;
     }
 
-    // Non-empty bullet ("- item" or "  - item") -> continue with same indent
     const bulletMatch = beforeCursor.match(/^(\s*-\s+)/);
     if (bulletMatch) {
         const prefix = '\n' + bulletMatch[1];
@@ -153,7 +151,10 @@ export function createEditor(parentEl, initialDoc, noteTitles) {
 
     const state = EditorState.create({
         doc: initialDoc,
-        extensions: [history(),
+        extensions: [
+            drawSelection(),
+            EditorView.editable.of(true),
+            history(),
             keymap.of([
                 { key: 'Enter', run: handleEnterBullet },
                 { key: 'Tab', run: indentBullet },
@@ -162,9 +163,9 @@ export function createEditor(parentEl, initialDoc, noteTitles) {
                 ...historyKeymap
             ]),
             EditorView.lineWrapping,
-            livePlugin],
+            livePlugin
+        ],
     });
 
     return new EditorView({ state, parent: parentEl });
 }
-

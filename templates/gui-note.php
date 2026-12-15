@@ -1,5 +1,5 @@
 <?php style('grauphel', 'grauphel'); ?>
-<script type="module" src="<?php p($_['urlGen']->linkTo('grauphel', 'js/grauphel-cm6.js')); ?>"></script>
+<?php script('grauphel', 'grauphel-cm6'); ?>
 
 <?php echo $_['appNavigation']; ?>
 
@@ -8,8 +8,8 @@
 
  <div id="grauphel-note-container"
       data-guid="<?php p($_['note']->guid); ?>"
-      data-save-url="<?php p($_['saveUrl']); ?>"
-      data-delete-url="<?php p($_['deleteUrl']); ?>"
+      data-save-url="<?php p($_['urlGen']->linkToRoute('grauphel.gui.noteSave', array('guid' => $_['note']->guid))); ?>"
+      data-delete-url="<?php p($_['urlGen']->linkToRoute('grauphel.gui.noteDelete', array('guid' => $_['note']->guid))); ?>"
       data-markdown="<?php p($_['markdown']); ?>"
       data-all-notes="<?php p(json_encode($_['allNotes'])); ?>"
       data-all-notebooks="<?php p(json_encode($_['allNotebooks'])); ?>"
