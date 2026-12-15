@@ -4,7 +4,7 @@ DIST_DIR := dist
 ARCHIVE  := $(DIST_DIR)/$(APP_NAME)-$(VERSION).tar.gz
 TEST_PORT := 8000
 
-.PHONY: all deps validate zip docs clean htmltest test precommit precommit-install precommit-uninstall
+.PHONY: all deps validate zip docs clean distclean htmltest test precommit precommit-install precommit-uninstall
 
 all: zip
 
@@ -73,3 +73,5 @@ precommit-uninstall:
 clean:
 	rm -rf $(DIST_DIR) js README.html docs/howto.html
 
+distclean: clean
+	rm -rf node_modules
