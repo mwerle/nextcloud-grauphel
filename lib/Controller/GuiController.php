@@ -133,10 +133,35 @@ class GuiController extends Controller
                 . '</div>';
         }
 
+        $mdConverter = new \OCA\Grauphel\Converter\Markdown();
+        $markdown = $mdConverter->fromTomboyXml($note->{'note-content'});
+
+        $activeNotebooks = array();
+        if (isset($note->tags) && is_array($note->tags)) {
+            foreach ($note->tags as $tag) {
+                if (strpos($tag, 'system:notebook:') === 0) {
+                    $activeNotebooks[] = substr($tag, 16);
+                }
+            }
+        }
+
+        $storage = $this->getNotes();
+        $allNotesList = array();
+        foreach ($storage->loadNotesOverview(null, 'grauphel:special:all') as $n) {
+            $allNotesList[] = array(
+                'guid' => $n['guid'],
+                'title' => htmlspecialchars_decode($n['title'], ENT_QUOTES | ENT_HTML5),
+            );
+        }
+
         $res->setParams(
             array(
                 'note' => $note,
                 'note-content' => $contentHtml,
+                'markdown' => $markdown,
+                'noteNotebooks' => $activeNotebooks,
+                'allNotebooks' => $this->getAllNotebookNames($storage),
+                'allNotes' => $allNotesList,
                 'links' => array(
                     'html' => $this->urlGen->linkToRoute(
                         'grauphel.notes.html', array('guid' => $guid)
