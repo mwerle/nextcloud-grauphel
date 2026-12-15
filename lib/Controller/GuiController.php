@@ -209,14 +209,26 @@ class GuiController extends Controller
         $newRev = $syncData->latestSyncRevision + 1;
 
         $initialNotebook = trim((string) $this->request->getParam('notebook', ''));
+
         $tags = array();
         if ($initialNotebook !== '') {
             $tags[] = 'system:notebook:' . $initialNotebook;
         }
 
+        $existingTitles = array();
+        foreach ($storage->loadNotesOverview(null, 'grauphel:special:all') as $item) {
+            $existingTitles[mb_strtolower(html_entity_decode((string) $item['title'], ENT_QUOTES | ENT_XML1, 'UTF-8'), 'UTF-8')] = true;
+        }
+        $defaultTitle = 'New Note';
+        $counter = 2;
+        while (isset($existingTitles[mb_strtolower($defaultTitle, 'UTF-8')])) {
+            $defaultTitle = 'New Note ' . $counter;
+            $counter++;
+        }
+
         $note = $storage->load($guid, true);
-        $note->title = 'New Note';
-        $note->{'note-content'} = "New Note\n\n";
+        $note->title = $defaultTitle;
+        $note->{'note-content'} = $defaultTitle . "\n\n";
         $note->{'note-content-version'} = 0.3;
         $note->{'create-date'} = $now;
         $note->{'last-change-date'} = $now;
