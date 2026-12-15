@@ -532,7 +532,7 @@ class NoteStorage
             'open-on-startup'           => (bool) $row['note_open_on_startup'],
             'pinned'                    => (bool) $row['note_pinned'],
             'tags'                      => json_decode($row['note_tags']),
-	    
+
             'x'                         => (int) $row['note_x'],
             'y'                         => (int) $row['note_y'],
 
@@ -540,7 +540,7 @@ class NoteStorage
             'width'                     => (int) $row['note_width'],
 
             'selection-bound-position'  => (int) $row['note_selection_bound_position'],
-            'cursor-position'           => (int) $row['note_cursor_position'], 
+            'cursor-position'           => (int) $row['note_cursor_position'],
 
             'last-sync-revision'        => (int) $row['note_last_sync_revision'],
         );

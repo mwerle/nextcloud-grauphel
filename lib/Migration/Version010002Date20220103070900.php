@@ -7,13 +7,13 @@ use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
-class Version010002Date20220103070900 extends SimpleMigrationStep 
+class Version010002Date20220103070900 extends SimpleMigrationStep
 {
-	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper 
+	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper
 	{
 		$schema = $schemaClosure();
 
-		if (!$schema->hasTable('grauphel_oauth_tokens')) 
+		if (!$schema->hasTable('grauphel_oauth_tokens'))
 		{
 			$table = $schema->createTable('grauphel_oauth_tokens');
 			$table->addColumn('token_id', 'integer', [ 'autoincrement' => true, 'notnull' => true, 'length' => 20 ]);
@@ -56,7 +56,7 @@ class Version010002Date20220103070900 extends SimpleMigrationStep
 			$table->addColumn('syncdata_latest_sync_revision', 'integer', [ 'length' => 20, 'notnull' => true, 'default' => 0 ]);
 			$table->setPrimaryKey(['syncdata_id']);
 		}
-	
+
 		return $schema;
 	}
 }

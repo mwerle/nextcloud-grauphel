@@ -36,7 +36,7 @@ class Base
      *
      * This method tries to re-arrange the links so that only a single link tag
      * appears with all the formatting inside.
-     * 
+     *
      * @param string $xmlContent Tomboy note content
      *
      * @return string XML content, with re-arranged link tags.

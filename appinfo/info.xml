@@ -1,35 +1,35 @@
 <?xml version="1.0"?>
-<info xmlns:xsi= "http://www.w3.org/2001/XMLSchema-instance"
-      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
- <id>grauphel</id>
- <name>Grauphel: Tomboy note server</name>
- <summary>Tomboy REST API server to sync notes between devices</summary>
- <description>
-  Tomboy REST API server to sync notes between devices.
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+<id>grauphel</id>
+<name>Grauphel: Tomboy note server</name>
+<summary>Tomboy REST API server to sync notes between devices</summary>
+<description>
+    Tomboy REST API server to sync notes between devices.
 
-  Tomboy, Conboy and Tomdroid clients are supported.
- </description>
- <version>2.0.0</version>
- <licence>agpl</licence>
- <author>Michael Werle</author>
- <namespace>Grauphel</namespace>
- <category>organization</category>
- <website>https://github.com/mwerle/grauphel</website>
- <bugs>https://github.com/mwerle/grauphel/issues</bugs>
- <repository type="git">https://github.com/mwerle/grauphel.git</repository>
- <dependencies>
-  <lib>OAuth</lib>
-  <nextcloud min-version="30"/>
-  <php min-version="8.1"/>
- </dependencies>
-    <navigations>
-        <navigation>
-            <id>grauphel</id>
-            <name>Tomboy notes</name>
-            <route>grauphel.gui.index</route>
-            <order>2342</order>
-            <icon>app.svg</icon>
-            <type>link</type>
-        </navigation>
-    </navigations>
+    Tomboy, Conboy and Tomdroid clients are supported.
+</description>
+<version>2.0.0</version>
+<licence>agpl</licence>
+<author>Michael Werle</author>
+<namespace>Grauphel</namespace>
+<category>organization</category>
+<website>https://github . com/mwerle/grauphel</website>
+<bugs>https://github . com/mwerle/grauphel/issues</bugs>
+<repository type="git">https://github . com/mwerle/grauphel.git</repository>
+<dependencies>
+    <php min-version="8.1"/>
+    <lib>OAuth</lib>
+    <nextcloud min-version="30" max-version="40"/>
+</dependencies>
+<navigations>
+    <navigation>
+        <id>grauphel</id>
+        <name>Tomboy notes</name>
+        <route>grauphel.gui.index</route>
+        <icon>app.svg</icon>
+        <order>2342</order>
+        <type>link</type>
+    </navigation>
+</navigations>
 </info>

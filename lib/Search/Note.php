@@ -27,10 +27,12 @@ use OCP\Search\SearchResultEntry;
  * @link      http://cweiske.de/grauphel.htm
  */
 class Note extends SearchResultEntry
-	 * Type name; translated in templates
-	 *
-	 * @var string
-	 */
-	public $type = 'note';
+{
+    /**
+     * Type name; translated in templates
+     *
+     * @var string
+     */
+    public $type = 'note';
 }
 ?>
