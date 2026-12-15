@@ -39,10 +39,9 @@ class Lib_Converter_MarkdownTest extends \PHPUnit\Framework\TestCase
         $expectedXml = "My Note\n\n"
             . "Check <link:internal>Shopping List</link:internal> and My Note and "
             . "<bold>bold</bold> <italic>italic</italic> <strikethrough>strike</strikethrough> "
-            . "<highlight>hi</highlight> <monospace>code</monospace>."
-            . "<list><list-item dir=\"ltr\">item 1<list><list-item dir=\"ltr\">sub item</list-item></list></list-item>"
+            . "<highlight>hi</highlight> <monospace>code</monospace>.\n"
+            . "<list><list-item dir=\"ltr\">item 1<list><list-item dir=\"ltr\">sub item</list-item></list></list-item>\n"
             . "<list-item dir=\"ltr\">item 2</list-item></list>";
-
         $this->assertEquals($expectedXml, $res['xml']);
     }
 
@@ -68,4 +67,3 @@ class Lib_Converter_MarkdownTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals("Untitled Note\n\nBody text", $res['xml']);
     }
 }
-

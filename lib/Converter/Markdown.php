@@ -54,12 +54,15 @@ class Markdown extends Base
                             $md .= '`';
                             break;
                         case 'list':
-                            if ($listDepth > 0 && $md !== '' && substr($md, -1) !== "\n") {
+                            if ($md !== '' && substr($md, -1) !== "\n") {
                                 $md .= "\n";
                             }
                             $listDepth++;
                             break;
                         case 'list-item':
+                            if ($md !== '' && substr($md, -1) !== "\n") {
+                                $md .= "\n";
+                            }
                             $inListItem = true;
                             $indent = str_repeat('  ', max(0, $listDepth - 1));
                             $md .= $indent . '- ';
@@ -202,9 +205,9 @@ class Markdown extends Base
             $xml .= $curr;
             if ($i < $count - 1) {
                 $next = $xmlLines[$i + 1];
-                $isListTag = ($curr === '<list>' || strpos($curr, '<list-item ') === 0 || $curr === '</list-item>' || $curr === '</list-item></list>');
-                $nextIsListTag = ($next === '<list>' || strpos($next, '<list-item ') === 0 || $next === '</list-item>' || $next === '</list-item></list>');
-                if (!$isListTag && !$nextIsListTag) {
+                $currIsOpenList = ($curr === '<list>' || strpos($curr, '<list-item ') === 0 || $curr === '</list-item>');
+                $nextIsCloseList = ($next === '</list-item>' || $next === '</list-item></list>' || $next === '</list></list-item>');
+                if (!$currIsOpenList && !$nextIsCloseList) {
                     $xml .= "\n";
                 }
             }
