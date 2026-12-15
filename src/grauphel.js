@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await resp.json();
             if (data.status === 'ok' && data.url) {
-                window.location.href = data.url + '#edit';
+                window.location.href = data.url + '#new';
             }
         });
     }
@@ -191,6 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeNotebooks = JSON.parse(container.dataset.activeNotebooks || '[]') || [];
     const allNotes      = JSON.parse(container.dataset.allNotes || '[]') || [];
     let cmView          = null;
+    let isUnsavedNew    = false;
 
     function renderNotebookCheckboxes() {
         nbBoxes.innerHTML = '';
@@ -260,7 +261,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     btnEdit.addEventListener('click', enterEditMode);
-    btnCancel.addEventListener('click', exitEditMode);
+    btnCancel.addEventListener('click', async () => {
+        if (isUnsavedNew) {
+            btnCancel.disabled = true;
+            try {
+                const resp = await fetch(container.dataset.deleteUrl, {
+                    method: 'POST',
+                    headers: { 'requesttoken': OC.requestToken }
+                });
+                const data = await resp.json();
+                if (data.status === 'ok' && data.url) {
+                    window.location.href = data.url;
+                    return;
+                }
+            } finally {
+                btnCancel.disabled = false;
+            }
+        }
+        exitEditMode();
+    });
 
     btnSave.addEventListener('click', async () => {
         const markdown = cmView.state.doc.toString();
@@ -280,6 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await resp.json();
             if (data.status === 'ok') {
+                isUnsavedNew = false;
                 container.dataset.markdown = data.markdown;
                 activeNotebooks = data.notebooks;
                 allNotebooks = data.allNotebooks;
@@ -312,7 +332,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    if (window.location.hash === '#edit') {
+    if (window.location.hash === '#new' || window.location.hash === '#edit') {
+        isUnsavedNew = (window.location.hash === '#new');
         history.replaceState(null, '', window.location.pathname + window.location.search);
         enterEditMode();
     }
