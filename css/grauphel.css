@@ -232,3 +232,20 @@ table.table form button.action {
     min-height: 100%;
     margin-bottom: 50px;
 }
+
+.hidden { display: none !important; }
+.app-navigation-new { padding: 10px; }
+.app-navigation-new button { width: 100%; }
+.grauphel-notebooks-bar { margin: 8px 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#grauphel-notebooks-editor { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.grauphel-nb-label { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--color-border); border-radius: 12px; cursor: pointer; }
+#grauphel-cm-mount .cm-editor { border: 1px solid var(--color-border); border-radius: 6px; min-height: 60vh; font-size: 15px; line-height: 1.6; padding: 8px; }
+#grauphel-cm-mount .cm-focused { outline: 2px solid var(--color-primary-element); }
+.cm-tb-title { font-size: 1.6em; font-weight: bold; }
+.cm-tb-bold { font-weight: bold; }
+.cm-tb-italic { font-style: italic; }
+.cm-tb-strike { text-decoration: line-through; }
+.cm-tb-highlight { background-color: #fff59d; color: #000; border-radius: 2px; }
+.cm-tb-mono { font-family: monospace; background: rgba(128,128,128,0.15); padding: 0 3px; border-radius: 3px; }
+.cm-tb-bullet { color: var(--color-primary-element); font-weight: bold; }
+.cm-tb-link { color: #1a73e8; text-decoration: underline; }

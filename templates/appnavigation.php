@@ -1,6 +1,12 @@
 <?php script('grauphel', 'grauphel'); ?>
 
 <div id="app-navigation">
+  <div class="app-navigation-new">
+    <button type="button" id="grauphel-new-note" class="button primary"
+            data-create-url="<?php p($_['urlGen']->linkToRoute('grauphel.gui.noteCreate')); ?>">
+      + New Note
+    </button>
+  </div>
   <!-- Tags list -->
    <div class="app-navigation-header">Tags</div>
   <ul class="app-navigation-list">

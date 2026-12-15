@@ -40,6 +40,16 @@ class GuiController extends Controller
     protected $db;
 
     /**
+     * @var \OCP\IUser|null
+     */
+    protected $user;
+
+    /**
+     * @var \OCP\IURLGenerator
+     */
+    protected $urlGen;
+
+    /**
      * constructor of the controller
      *
      * @param string   $appName Name of the app
@@ -155,6 +165,206 @@ class GuiController extends Controller
         $this->addGlobalVars($res);
 
         return $res;
+    }
+
+    /**
+     * Create a new note and return its URL and GUID
+     *
+     * @NoAdminRequired
+     *
+     * @return \OCP\AppFramework\Http\JSONResponse
+     */
+    public function noteCreate()
+    {
+        $storage = $this->getNotes();
+        $guid = $this->generateUuidV4();
+        $now = gmdate('c');
+
+        $syncData = $storage->loadSyncData();
+        $newRev = $syncData->latestSyncRevision + 1;
+
+        $initialNotebook = trim((string) $this->request->getParam('notebook', ''));
+        $tags = array();
+        if ($initialNotebook !== '') {
+            $tags[] = 'system:notebook:' . $initialNotebook;
+        }
+
+        $note = $storage->load($guid, true);
+        $note->title = 'New Note';
+        $note->{'note-content'} = "New Note\n\n";
+        $note->{'note-content-version'} = 0.3;
+        $note->{'create-date'} = $now;
+        $note->{'last-change-date'} = $now;
+        $note->{'last-metadata-change-date'} = $now;
+        $note->{'last-sync-revision'} = $newRev;
+        $note->tags = $tags;
+
+        $storage->save($note);
+        $syncData->latestSyncRevision = $newRev;
+        $storage->saveSyncData($syncData);
+
+        return new \OCP\AppFramework\Http\JSONResponse(array(
+            'status' => 'ok',
+            'guid'   => $guid,
+            'url'    => $this->urlGen->linkToRoute('grauphel.gui.note', array('guid' => $guid)),
+        ));
+    }
+
+    /**
+     * Save edited Markdown content and notebook tags for a note
+     *
+     * @param string $guid Note identifier
+     *
+     * @NoAdminRequired
+     *
+     * @return \OCP\AppFramework\Http\JSONResponse
+     */
+    public function noteSave($guid)
+    {
+        $storage = $this->getNotes();
+        $note = $storage->load($guid, false);
+        if ($note === null) {
+            return new \OCP\AppFramework\Http\JSONResponse(
+                array('status' => 'error', 'message' => 'Note does not exist'),
+                \OCP\AppFramework\Http::STATUS_NOT_FOUND
+            );
+        }
+
+        $markdown = (string) $this->request->getParam('markdown', '');
+        $notebooksParam = $this->request->getParam('notebooks', array());
+        if (is_string($notebooksParam)) {
+            $decoded = json_decode($notebooksParam, true);
+            $notebooksParam = is_array($decoded) ? $decoded : array();
+        }
+
+        $overview = $storage->loadNotesOverview();
+        $allTitles = array();
+        foreach ($overview as $item) {
+            $allTitles[] = html_entity_decode((string) $item['title'], ENT_QUOTES | ENT_XML1, 'UTF-8');
+        }
+
+        $mdConverter = new \OCA\Grauphel\Converter\Markdown();
+        try {
+            $converted = $mdConverter->toTomboyXml($markdown, $allTitles);
+        } catch (\Exception $e) {
+            return new \OCP\AppFramework\Http\JSONResponse(
+                array('status' => 'error', 'message' => $e->getMessage()),
+                \OCP\AppFramework\Http::STATUS_BAD_REQUEST
+            );
+        }
+
+        $newTags = array();
+        foreach ($note->tags as $existingTag) {
+            if (substr($existingTag, 0, 16) !== 'system:notebook:') {
+                $newTags[] = $existingTag;
+            }
+        }
+        $cleanNotebooks = array();
+        foreach ($notebooksParam as $nb) {
+            $nb = trim((string) $nb);
+            if ($nb !== '' && !in_array($nb, $cleanNotebooks, true)) {
+                $cleanNotebooks[] = $nb;
+                $newTags[] = 'system:notebook:' . $nb;
+            }
+        }
+        sort($cleanNotebooks, SORT_FLAG_CASE | SORT_STRING);
+
+        $now = gmdate('c');
+        $syncData = $storage->loadSyncData();
+        $newRev = $syncData->latestSyncRevision + 1;
+
+        $note->title = $converted['title'];
+        $note->{'note-content'} = $converted['xml'];
+        if (empty($note->{'note-content-version'})) {
+            $note->{'note-content-version'} = 0.3;
+        }
+        $note->{'last-change-date'} = $now;
+        $note->{'last-metadata-change-date'} = $now;
+        $note->{'last-sync-revision'} = $newRev;
+        $note->tags = $newTags;
+
+        $storage->save($note);
+        $syncData->latestSyncRevision = $newRev;
+        $storage->saveSyncData($syncData);
+
+        $htmlConverter = new \OCA\Grauphel\Converter\Html();
+        $htmlConverter->internalLinkHandler = array($this, 'noteLinkHandler');
+        $renderedHtml = $htmlConverter->convert($note->{'note-content'});
+        $normalizedMd = $mdConverter->fromTomboyXml($note->{'note-content'});
+
+        return new \OCP\AppFramework\Http\JSONResponse(array(
+            'status'       => 'ok',
+            'title'        => $note->title,
+            'renderedHtml' => $renderedHtml,
+            'markdown'     => $normalizedMd,
+            'notebooks'    => $cleanNotebooks,
+            'allNotebooks' => $this->getAllNotebookNames($storage),
+            'lastModified' => $this->dateFormatter->formatDate(strtotime($now)),
+        ));
+    }
+
+    /**
+     * Delete a note and bump the user sync revision
+     *
+     * @param string $guid Note identifier
+     *
+     * @NoAdminRequired
+     *
+     * @return \OCP\AppFramework\Http\JSONResponse
+     */
+    public function noteDelete($guid)
+    {
+        $storage = $this->getNotes();
+        $note = $storage->load($guid, false);
+        if ($note === null) {
+            return new \OCP\AppFramework\Http\JSONResponse(
+                array('status' => 'error', 'message' => 'Note does not exist'),
+                \OCP\AppFramework\Http::STATUS_NOT_FOUND
+            );
+        }
+
+        $storage->delete($guid);
+        $syncData = $storage->loadSyncData();
+        $syncData->latestSyncRevision = $syncData->latestSyncRevision + 1;
+        $storage->saveSyncData($syncData);
+
+        return new \OCP\AppFramework\Http\JSONResponse(array(
+            'status' => 'ok',
+            'url'    => $this->urlGen->linkToRoute('grauphel.gui.tag', array('rawtag' => 'grauphel:special:all')),
+        ));
+    }
+
+    /**
+     * Collect sorted unique notebook names across all notes of the current user
+     *
+     * @param \OCA\Grauphel\Storage\NoteStorage $storage Note storage instance
+     *
+     * @return array Sorted list of notebook names
+     */
+    protected function getAllNotebookNames($storage)
+    {
+        $names = array();
+        foreach ($storage->getTags() as $rawtag) {
+            if (substr($rawtag, 0, 16) === 'system:notebook:') {
+                $names[] = substr($rawtag, 16);
+            }
+        }
+        $names = array_values(array_unique($names));
+        sort($names, SORT_FLAG_CASE | SORT_STRING);
+        return $names;
+    }
+
+    /**
+     * Generate a random RFC 4122 version 4 UUID
+     *
+     * @return string UUIDv4 string
+     */
+    protected function generateUuidV4()
+    {
+        $data = random_bytes(16);
+        $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
+        $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
     }
 
     public function noteLinkHandler($noteTitle)

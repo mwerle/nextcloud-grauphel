@@ -117,6 +117,27 @@ return [
             'action' => 'note',
         ],
         [
+            'name' => 'gui#noteCreate',
+            'url' => '/note/create',
+            'verb' => 'POST',
+            'controller' => 'Gui',
+            'action' => 'noteCreate',
+        ],
+        [
+            'name' => 'gui#noteSave',
+            'url' => '/note/{guid}/save',
+            'verb' => 'POST',
+            'controller' => 'Gui',
+            'action' => 'noteSave',
+        ],
+        [
+            'name' => 'gui#noteDelete',
+            'url' => '/note/{guid}/delete',
+            'verb' => 'POST',
+            'controller' => 'Gui',
+            'action' => 'noteDelete',
+        ],
+        [
             'name' => 'gui#tokens',
             'url' => '/tokens',
             'verb' => 'GET',
