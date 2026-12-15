@@ -274,10 +274,15 @@ class GuiController extends Controller
             $notebooksParam = is_array($decoded) ? $decoded : array();
         }
 
-        $overview = $storage->loadNotesOverview();
+        $overview = $storage->loadNotesOverview(null, 'grauphel:special:all');
         $allTitles = array();
+        $otherTitlesLower = array();
         foreach ($overview as $item) {
-            $allTitles[] = html_entity_decode((string) $item['title'], ENT_QUOTES | ENT_XML1, 'UTF-8');
+            $decodedTitle = html_entity_decode((string) $item['title'], ENT_QUOTES | ENT_XML1, 'UTF-8');
+            $allTitles[] = $decodedTitle;
+            if ($item['guid'] !== $guid) {
+                $otherTitlesLower[mb_strtolower(trim($decodedTitle), 'UTF-8')] = true;
+            }
         }
 
         $mdConverter = new \OCA\Grauphel\Converter\Markdown();
@@ -286,6 +291,14 @@ class GuiController extends Controller
         } catch (\Exception $e) {
             return new \OCP\AppFramework\Http\JSONResponse(
                 array('status' => 'error', 'message' => $e->getMessage()),
+                \OCP\AppFramework\Http::STATUS_BAD_REQUEST
+            );
+        }
+
+        $candidateTitle = html_entity_decode($converted['title'], ENT_QUOTES | ENT_XML1, 'UTF-8');
+        if (isset($otherTitlesLower[mb_strtolower(trim($candidateTitle), 'UTF-8')])) {
+            return new \OCP\AppFramework\Http\JSONResponse(
+                array('status' => 'error', 'message' => 'A note with the title "' . $candidateTitle . '" already exists.'),
                 \OCP\AppFramework\Http::STATUS_BAD_REQUEST
             );
         }
