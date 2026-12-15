@@ -110,18 +110,18 @@ return [
             'action' => 'xml',
         ],
         [
-            'name' => 'gui#note',
-            'url' => '/note/{guid}',
-            'verb' => 'GET',
-            'controller' => 'Gui',
-            'action' => 'note',
-        ],
-        [
             'name' => 'gui#noteCreate',
             'url' => '/note/create',
             'verb' => 'POST',
             'controller' => 'Gui',
             'action' => 'noteCreate',
+        ],
+        [
+            'name' => 'gui#note',
+            'url' => '/note/{guid}',
+            'verb' => 'GET',
+            'controller' => 'Gui',
+            'action' => 'note',
         ],
         [
             'name' => 'gui#noteSave',
